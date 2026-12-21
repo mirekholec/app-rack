@@ -22,6 +22,10 @@ same data you see in the browser.
 
 It ships with two apps: **Start** (your quick start tips, also readable over MCP) and **Users** (who can sign in).
 
+<p align="center">
+  <img src="docs/img/architecture.png" alt="The App Rack architecture" width="785">
+</p>
+
 ## Quick start
 
 You need [Docker](https://www.docker.com/products/docker-desktop/). Clone the repository (or your fork) and run:
