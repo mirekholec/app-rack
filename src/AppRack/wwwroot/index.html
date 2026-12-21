@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en" class="login-pending">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="App Rack: your mini apps.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>App Rack</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        :root {
+            --bg: var(--color-bg);
+            --tile: var(--color-surface);
+            --tile-end: var(--color-surface-subtle);
+            --line: var(--color-border);
+            --ink: var(--color-text);
+            --muted: var(--color-text-muted);
+            --highlight: rgb(255 255 255 / 0.9);
+            --tile-shadow: 0 1px 2px rgb(17 30 53 / 0.04), 0 6px 16px -10px rgb(17 30 53 / 0.16);
+            --glow: 30%;
+            --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+            font-family: var(--font-sans);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            background: var(--bg);
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 100vh;
+            min-height: 100svh;
+            max-width: 808px;
+            margin: 0 auto;
+            padding: max(40px, 9vh) 24px 12vh;
+        }
+
+        /* Like a search engine home page: the name large in the middle, the info line centered below it. */
+        header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            margin: 0 0 36px;
+            text-align: center;
+        }
+
+        h1 {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0;
+            font-size: 44px;
+            font-weight: 650;
+            letter-spacing: -0.04em;
+            line-height: 1;
+        }
+
+        h1 img {
+            display: block;
+            width: 52px;
+            height: 52px;
+        }
+
+        .info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 10px;
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        /* The dot goes after an item, so a wrapped line never starts with it. */
+        .info > :not(:last-child)::after {
+            content: "\00b7";
+            margin-left: 10px;
+            color: var(--color-text-subtle);
+        }
+
+        .docs-link {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .docs-link svg {
+            display: block;
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+        }
+
+        .account {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 4px 3px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--color-surface);
+        }
+
+        .user {
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+
+        .logout {
+            display: flex;
+            margin: 0;
+            padding-left: 8px;
+            border-left: 1px solid var(--line);
+        }
+
+        .account .logout button {
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .account .logout button:hover,
+        .account .logout button:focus-visible {
+            background: var(--color-surface-subtle);
+        }
+
+        .docs-link,
+        .logout button {
+            padding: 0;
+            text-decoration: none;
+            border: 0;
+            background: none;
+            font: inherit;
+            letter-spacing: inherit;
+            text-transform: inherit;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .docs-link:hover,
+        .logout button:hover,
+        .logout button:focus-visible {
+            color: var(--ink);
+        }
+
+        .apps {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-auto-rows: 124px;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            animation: rise 0.45s var(--ease) both;
+            /* Empty rows at the end of the grid do not count for vertical centering (launcher.js sets --empty-rows). */
+            margin-bottom: calc(var(--empty-rows, 0) * -136px);
+        }
+
+        /* Credits at the bottom of the page: below the tiles and below any empty placeholder rows. */
+        .credits {
+            margin: auto 0 0;
+            padding-top: 40px;
+            font-size: 12px;
+            text-align: center;
+            color: var(--color-text-subtle);
+        }
+
+        .credits a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .credits a:hover,
+        .credits a:focus-visible {
+            color: var(--muted);
+            text-decoration: underline;
+        }
+
+        .launcher-error {
+            margin: 16px 2px 0;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--color-danger);
+        }
+
+        .apps.rows-changed {
+            transition: margin-bottom 0.35s var(--ease);
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+        }
+
+        .tile {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            height: 124px;
+            padding: 12px 8px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: linear-gradient(180deg, var(--tile), var(--tile-end));
+            box-shadow: inset 0 1px 0 var(--highlight), var(--tile-shadow);
+            color: inherit;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+            user-select: none;
+            transition: transform 0.25s var(--ease), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* Cells of the 5 x 2 grid (created by launcher.js). Empty ones are faint placeholders, clearer while dragging. */
+        .cell {
+            min-width: 0;
+            border-radius: 22px;
+        }
+
+        .cell.empty {
+            border: 1px dashed var(--color-border-strong);
+            background: var(--color-surface-subtle);
+            opacity: 0.45;
+            transition: opacity 0.2s ease;
+        }
+
+        .is-dragging {
+            cursor: grabbing;
+        }
+
+        .is-dragging .cell.empty {
+            opacity: 1;
+        }
+
+        .cell.drop-target {
+            outline: 2px dashed var(--color-accent);
+            outline-offset: 3px;
+        }
+
+        .tile.dragging {
+            z-index: 2;
+            border-color: color-mix(in oklab, var(--accent) 35%, var(--line));
+            box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-lg);
+            cursor: grabbing;
+            transition: none;
+        }
+
+        .tile.dragging::before {
+            opacity: 1;
+        }
+
+        /* Colored glow of the app behind its icon. */
+        .tile::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: radial-gradient(52% 44% at 50% 40%, color-mix(in oklab, var(--accent) var(--glow), transparent), transparent);
+            opacity: 0.6;
+            transition: opacity 0.25s ease;
+        }
+
+        .tile:focus-visible {
+            outline: 2px solid var(--color-focus);
+            outline-offset: 3px;
+        }
+
+        .tile svg {
+            display: block;
+            flex: none;
+            width: 48px;
+            height: 48px;
+            padding: 8px;
+            border-radius: var(--radius-lg);
+            background: color-mix(in srgb, var(--accent) 17%, var(--color-surface));
+            fill: none;
+            stroke: color-mix(in srgb, var(--accent) 60%, var(--color-primary));
+            stroke-width: 1.65;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.3s var(--ease);
+        }
+
+        .tile span {
+            max-width: 100%;
+            overflow: hidden;
+            font-size: 13.5px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        @media (hover: hover) {
+            .tile:hover {
+                transform: translateY(-3px);
+                border-color: color-mix(in oklab, var(--accent) 35%, var(--line));
+                box-shadow: inset 0 1px 0 var(--highlight), 0 2px 4px rgb(17 30 53 / 0.04), 0 18px 32px -16px color-mix(in oklab, var(--accent) 60%, transparent);
+            }
+
+            .tile:hover::before {
+                opacity: 1;
+            }
+
+            .tile:hover svg {
+                transform: scale(1.06);
+            }
+        }
+
+        .tile:active {
+            transform: scale(0.97);
+            transition-duration: 0.1s;
+        }
+
+        @media (max-width: 680px) {
+            main {
+                justify-content: flex-start;
+                padding: 28px 16px 40px;
+            }
+
+            header {
+                margin-bottom: 24px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            h1 img {
+                width: 40px;
+                height: 40px;
+            }
+
+            .apps {
+                gap: 10px;
+            }
+
+            .apps {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-auto-rows: auto;
+                margin-bottom: 0;
+            }
+
+            /* A narrow screen does not keep the 5 x 2 grid: tiles follow each other in cell order. */
+            .cell.empty {
+                display: none;
+            }
+
+            .tile {
+                gap: 9px;
+                height: 104px;
+                border-radius: 20px;
+            }
+
+            .tile span {
+                font-size: 12.5px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .apps {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .apps,
+            .apps.rows-changed {
+                animation: none;
+                transition: none;
+            }
+
+            .tile,
+            .tile::before,
+            .tile svg {
+                transition: none;
+            }
+
+            .tile:hover,
+            .tile:active,
+            .tile:hover svg {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1><img src="favicon.svg" alt="">App Rack</h1>
+        <div class="info">
+            <span id="today"></span>
+            <a class="docs-link" href="/docs" title="MCP documentation" aria-label="MCP documentation">
+                <!-- Model Context Protocol logo. -->
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15.688 2.343a2.588 2.588 0 00-3.61 0l-9.626 9.44a.863.863 0 01-1.203 0 .823.823 0 010-1.18l9.626-9.44a4.313 4.313 0 016.016 0 4.116 4.116 0 011.204 3.54 4.3 4.3 0 013.609 1.18l.05.05a4.115 4.115 0 010 5.9l-8.706 8.537a.274.274 0 000 .393l1.788 1.754a.823.823 0 010 1.18.863.863 0 01-1.203 0l-1.788-1.753a1.92 1.92 0 010-2.754l8.706-8.538a2.47 2.47 0 000-3.54l-.05-.049a2.588 2.588 0 00-3.607-.003l-7.172 7.034-.002.002-.098.097a.863.863 0 01-1.204 0 .823.823 0 010-1.18l7.273-7.133a2.47 2.47 0 00-.003-3.537z"/>
+                    <path d="M14.485 4.703a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a4.115 4.115 0 000 5.9 4.314 4.314 0 006.016 0l7.12-6.982a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a2.588 2.588 0 01-3.61 0 2.47 2.47 0 010-3.54l7.12-6.982z"/>
+                </svg>
+            </a>
+            <!-- The signed-in user and the logout together, so it is clear who logs out. -->
+            <span class="account">
+                <span class="user" id="user"></span>
+                <form class="logout" method="post" action="/logout">
+                    <button type="submit">Log out</button>
+                </form>
+            </span>
+        </div>
+    </header>
+    <nav aria-label="Apps">
+        <!-- One tile per mini app: href is the app folder in wwwroot, --accent its color. -->
+        <ul class="apps">
+            <li>
+                <a class="tile" href="/quickstart/" style="--accent: #7fa6dc">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/>
+                    </svg>
+                    <span>Start</span>
+                </a>
+            </li>
+            <li>
+                <a class="tile" href="/users/" style="--accent: #3f6db3">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3.5"/>
+                        <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/>
+                        <path d="M15.5 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>
+                    </svg>
+                    <span>Users</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <p class="launcher-error" id="launcher-error" role="alert" hidden></p>
+    <footer class="credits">
+        <a href="https://holec.ai/app-rack" target="_blank" rel="noopener">Created by Holec</a>
+    </footer>
+</main>
+<script src="app-storage.js"></script>
+<script src="launcher.js"></script>
+<script>
+    document.getElementById("today").textContent = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+
+    // Without a login app-storage.js redirects to the login page. The layout (launcher/layout) loads afterwards.
+    AppRackStorage.requireLogin().then(function(user) {
+        document.getElementById("user").textContent = user.username;
+        showLauncher();
+        return AppRackLauncher.load();
+    }).catch(function(error) {
+        // Any other error does not hide the launcher, the tiles are just links.
+        if (!error.loginRequired) {
+            console.error(error);
+            showLauncher();
+        }
+    });
+
+    function showLauncher() {
+        document.documentElement.classList.remove("login-pending");
+    }
+</script>
+</body>
+</html>

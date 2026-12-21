@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Launcher: tile layout",
+  "description": "Document launcher/layout/default, written by wwwroot/launcher.js. MCP tools do not read it.",
+  "type": "object",
+  "required": ["version", "cells"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "const": 1, "description": "LAYOUT_VERSION in launcher.js." },
+    "cells": {
+      "type": "object",
+      "description": "Grid cell of each app by its folder name. Cells are numbered from 0 at the top left, row by row, 5 columns per row. An app that is missing gets the first free cell.",
+      "propertyNames": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 99 }
+    }
+  }
+}

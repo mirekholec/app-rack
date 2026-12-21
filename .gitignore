@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+.idea/
+
+# Local data: database, token signing key, cookie keys
+/data/
+.env
+
+# Personal settings of AI coding agents
+.claude/settings.local.json
+CLAUDE.local.md
+
+# macOS
+.DS_Store

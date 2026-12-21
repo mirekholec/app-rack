@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "tips": [
+    {
+      "id": "6f1c2a0e-4b7d-4c1e-9a53-2d8e7b1f0c44",
+      "title": "Every app is a folder",
+      "description": "Create wwwroot/{name}/index.html and the app is live at /{name}/."
+    }
+  ]
+}

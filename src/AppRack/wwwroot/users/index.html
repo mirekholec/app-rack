@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="login-pending">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Users - App Rack</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="app-page">
+    <header class="app-bar">
+        <a href="/" aria-label="App Rack, all apps"><img src="../favicon.svg" alt=""></a>
+        <span class="app-bar-separator" aria-hidden="true">/</span>
+        <h1><a href="/users/"><img src="favicon.svg" alt="">Users</a></h1>
+    </header>
+
+    <p class="intro">Everyone on this list can sign in, use every app and connect AI assistants over MCP.</p>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <ul class="users" id="users" aria-label="Users"></ul>
+
+    <form class="add" id="add-form">
+        <h2>Add a user</h2>
+        <div class="row">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" maxlength="50" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" minlength="8" autocomplete="new-password" required>
+            </div>
+        </div>
+        <p class="hint">Lowercase letters, digits, dot, dash and underscore. Password at least 8 characters.</p>
+        <button type="submit" class="btn">Add user</button>
+    </form>
+</main>
+<script src="../app-storage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

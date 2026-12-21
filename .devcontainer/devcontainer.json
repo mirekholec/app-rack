@@ -1,0 +1,17 @@
+{
+  "name": "App Rack",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [8450],
+  "portsAttributes": {
+    "8450": { "label": "App Rack", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "dotnet tool restore && dotnet restore AppRack.slnx",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit"]
+    }
+  }
+}

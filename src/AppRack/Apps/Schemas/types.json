@@ -1,0 +1,8 @@
+{
+  "launcher": {
+    "layout": { "key": "singleton" }
+  },
+  "quickstart": {
+    "tips": { "key": "singleton" }
+  }
+}

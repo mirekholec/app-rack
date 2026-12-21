@@ -1,0 +1,46 @@
+[
+  {
+    "app": "launcher",
+    "type": "layout",
+    "key": "default",
+    "date": null,
+    "value": {
+      "version": 1,
+      "cells": {
+        "quickstart": 0,
+        "users": 4
+      }
+    }
+  },
+  {
+    "app": "quickstart",
+    "type": "tips",
+    "key": "default",
+    "date": null,
+    "value": {
+      "version": 1,
+      "tips": [
+        {
+          "id": "aa03f039-7a05-4a2e-bd4d-62eb694e78b3",
+          "title": "Add a second sign-in factor",
+          "description": "Ask your coding agent to send a one-time code with a limited validity, for example by email, after the username and password are entered."
+        },
+        {
+          "id": "d86d07dd-4956-438f-a1d0-dc74282decca",
+          "title": "Create a new app in the rack with the /new-app skill",
+          "description": "The included new-app skill helps you create a new app. For example, it offers to create the app without a database connection. Once it works the way you want, connect it to the database and add MCP tools."
+        },
+        {
+          "id": "27bb096c-63f1-4fdd-bd8a-33282fa01c54",
+          "title": "Set up the colors of your apps",
+          "description": "The colors of all apps come from the color-schema skill. Give your coding agent your design manual and ask it to update this skill. Then ask it for a redesign of the whole rack."
+        },
+        {
+          "id": "d9d9c723-71e5-4450-91f7-ebd43563c6fe",
+          "title": "Check the name and description of every new MCP tool",
+          "description": "The name and description decide whether an LLM picks the right tool. Review every file matching **/*Tool.cs and fine-tune the annotations where needed."
+        }
+      ]
+    }
+  }
+]

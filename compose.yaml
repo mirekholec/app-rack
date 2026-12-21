@@ -1,0 +1,15 @@
+# ./run.sh (or docker compose up --build)  ->  http://127.0.0.1:8450
+# User admin, password admin on a new database. Data in ./data.
+services:
+  app-rack:
+    build: .
+    # Or skip the build and use the published image:
+    # image: ghcr.io/mirekholec/app-rack:latest
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-8450}:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

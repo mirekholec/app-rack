@@ -1,0 +1,301 @@
+/*
+ * Shared look of every App Rack page (launcher, mini apps, login, /docs).
+ * Pages use only the var(--...) tokens below; hex colors belong here and in icons.
+ * Palette: pastel blues, darker blues for buttons, red only for errors.
+ */
+
+:root {
+    color-scheme: light;
+
+    /* Shades */
+    --blue-50: #f3f7fc;
+    --blue-100: #e6eef9;
+    --blue-200: #cddcf2;
+    --blue-300: #a9c4ea;
+    --blue-400: #7fa6dc;
+    --blue-500: #5b88c9;
+    --blue-600: #3f6db3;
+    --blue-700: #2f5694;
+    --blue-800: #243f6d;
+    --blue-900: #1a2d4d;
+    --blue-950: #111e35;
+
+    --red-50: #fdeceb;
+    --red-200: #f5c2bd;
+    --red-700: #b42318;
+    --red-800: #912018;
+
+    /* Surfaces and lines */
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-subtle: var(--blue-50);
+    --color-surface-muted: var(--blue-100);
+    --color-border: #dfe7f3;
+    --color-border-strong: #c3d2e8;
+    --color-overlay: rgb(17 30 53 / 0.42);
+
+    /* Text */
+    --color-text: #16243d;
+    --color-text-secondary: #34486a;
+    --color-text-muted: #52658a;
+    --color-text-subtle: #7d8fae; /* placeholders and icons only */
+
+    /* Brand */
+    --color-primary: var(--blue-700);
+    --color-primary-hover: var(--blue-800);
+    --color-primary-contrast: #ffffff;
+    --color-primary-soft: var(--blue-100);
+    --color-primary-subtle: var(--blue-50);
+    --color-accent: var(--blue-300);
+    --color-accent-hover: var(--blue-400);
+    --color-accent-contrast: var(--blue-950);
+    --color-accent-strong: var(--blue-700);
+    --color-link: var(--blue-700);
+    --color-link-hover: var(--blue-900);
+    --color-focus: var(--blue-500);
+    --color-focus-ring: rgb(91 136 201 / 0.3);
+    --color-selection: var(--blue-200);
+
+    /* States: success and info stay blue, only errors are red */
+    --color-success: var(--blue-700);
+    --color-success-soft: var(--blue-100);
+    --color-info: var(--blue-700);
+    --color-info-soft: var(--blue-50);
+    --color-danger: var(--red-700);
+    --color-danger-hover: var(--red-800);
+    --color-danger-soft: var(--red-50);
+    --color-danger-border: var(--red-200);
+
+    /* Type: system fonts, nothing to download */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* Shape */
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px rgb(17 30 53 / 0.06);
+    --shadow: 0 1px 2px rgb(17 30 53 / 0.06), 0 6px 20px rgb(17 30 53 / 0.07);
+    --shadow-lg: 0 2px 6px rgb(17 30 53 / 0.06), 0 18px 48px rgb(17 30 53 / 0.14);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--color-bg);
+}
+
+body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: var(--color-selection);
+    color: var(--color-text);
+}
+
+a {
+    color: var(--color-link);
+}
+
+a:hover {
+    color: var(--color-link-hover);
+}
+
+/* A page that needs a signed-in user stays hidden until app-storage.js confirms the login. */
+.login-pending body {
+    visibility: hidden;
+}
+
+/* ---------- Shared components ---------- */
+
+/*
+ * Page layout of every mini app:
+ *   <main class="app-page">
+ *     <header class="app-bar">  first icon -> launcher (/), second icon + name -> home of the app (/{app}/)
+ *     ...content...
+ */
+.app-page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 24px 80px;
+}
+
+.app-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 28px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.app-bar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.app-bar img {
+    display: block;
+    width: 32px;
+    height: 32px;
+    transition: transform 0.2s ease;
+}
+
+.app-bar a:hover img {
+    transform: scale(1.06);
+}
+
+.app-bar-separator {
+    color: var(--color-text-subtle);
+    font-size: 20px;
+}
+
+.app-bar h1 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+@media (max-width: 560px) {
+    .app-page {
+        padding: 16px 16px 60px;
+    }
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn:hover {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.btn-secondary:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-muted);
+}
+
+.btn-danger {
+    border-color: var(--color-danger-border);
+    background: var(--color-surface);
+    color: var(--color-danger);
+}
+
+.btn-danger:hover {
+    border-color: var(--color-danger);
+    background: var(--color-danger-soft);
+}
+
+.btn-small {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.btn:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+input:focus,
+textarea:focus {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+    outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-text-subtle);
+}
+
+/* Error message box; hide it with the hidden attribute. */
+.error {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.error[hidden] {
+    display: none;
+}
+
+/* Note that app-storage.js shows under the header of an app in test mode (data only in this browser). */
+.test-mode-note {
+    margin: 0 0 16px;
+    padding: 8px 12px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-info-soft);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}

@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+data/
+.env
+.git/
+.github/
+.devcontainer/
+.claude/
+tests/
+**/.DS_Store

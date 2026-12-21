@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="login-pending">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Start - App Rack</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="app-page">
+    <header class="app-bar">
+        <a href="/" aria-label="App Rack, all apps"><img src="../favicon.svg" alt=""></a>
+        <span class="app-bar-separator" aria-hidden="true">/</span>
+        <h1><a href="/quickstart/"><img src="favicon.svg" alt="">Start</a></h1>
+    </header>
+
+    <p class="intro">
+        This is an example app with data available through the <code>get-quick-start-tips</code> MCP tool.
+    </p>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <div class="add-open">
+        <button type="button" class="btn add-toggle" id="add-open-button" aria-controls="add-form" aria-expanded="false">
+            <span class="add-toggle-plus" aria-hidden="true">+</span>
+            Add tip
+            <span class="add-toggle-arrow" aria-hidden="true"></span>
+        </button>
+    </div>
+
+    <form class="add" id="add-form" hidden>
+        <h2>Add a tip</h2>
+        <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" maxlength="200" required>
+        </div>
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" rows="3" maxlength="5000"></textarea>
+        </div>
+        <div class="add-actions">
+            <button type="submit" class="btn" id="add-submit">Save tip</button>
+            <button type="button" class="btn btn-secondary" id="add-cancel">Cancel</button>
+        </div>
+    </form>
+
+    <ol class="tips" id="tips"></ol>
+    <p class="empty" id="empty" hidden>No tips yet. Use Add tip to create the first one.</p>
+</main>
+<script src="../app-storage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
