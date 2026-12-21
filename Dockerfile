@@ -11,7 +11,7 @@ RUN dotnet restore src/AppRack/AppRack.csproj -a $TARGETARCH
 COPY src/AppRack/ src/AppRack/
 RUN dotnet publish src/AppRack/AppRack.csproj -c Release -a $TARGETARCH -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app .
 # The database, token signing key and cookie keys live here; mount a volume to keep them.
