@@ -3,7 +3,7 @@
 
 # The SDK always runs natively on the build machine and publishes for the target architecture (amd64 or arm64),
 # so a multi-platform build needs no emulation.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG TARGETARCH
 WORKDIR /src
 COPY src/AppRack/AppRack.csproj src/AppRack/
