@@ -22,7 +22,7 @@ You need [Docker](https://www.docker.com/products/docker-desktop/). Clone the re
 run.bat           # Windows
 ```
 
-Open http://127.0.0.1:8450 and sign in as **`admin` / `admin`**. Change the password in the Users app.
+Open http://127.0.0.1:8888 and sign in as **`admin` / `admin`**. Change the password in the Users app.
 
 `-d` runs the app in the background and `--stop` stops it. Data stays in the `data` folder; delete it to start over.
 A new database starts with the content in `src/AppRack/Data/Seed/app-data.json`, so every copy of the repository
@@ -31,7 +31,7 @@ opens with the same apps and data.
 **Just try it, without the source code**
 
 ```bash
-docker run -p 8450:8080 -v ./data:/data ghcr.io/mirekholec/app-rack:latest
+docker run -p 8888:8080 -v ./data:/data ghcr.io/mirekholec/app-rack:latest
 ```
 
 **No Docker on your machine:** open the repository in GitHub Codespaces or a VS Code dev container; it has Docker and
@@ -76,10 +76,10 @@ The MCP server runs at `/mcp`. The assistant opens a browser window where you si
 allow it.
 
 - **Claude Code:** the repository has `.mcp.json` with the local server; approve it when Claude Code asks, then `/mcp`
-  to sign in. Elsewhere: `claude mcp add --transport http app-rack http://127.0.0.1:8450/mcp`.
+  to sign in. Elsewhere: `claude mcp add --transport http app-rack http://127.0.0.1:8888/mcp`.
 - **Claude (web, desktop):** Settings, Connectors, Add custom connector, paste `https://your-host/mcp`. claude.ai
   connects from the internet, so the app must run on a public https address (see [Deploy](#deploy)).
-- **VS Code:** add `{ "servers": { "app-rack": { "type": "http", "url": "http://127.0.0.1:8450/mcp" } } }` to
+- **VS Code:** add `{ "servers": { "app-rack": { "type": "http", "url": "http://127.0.0.1:8888/mcp" } } }` to
   `.vscode/mcp.json`.
 
 The **MCP docs** link on the launcher (`/docs`) lists every tool the assistant can use.
@@ -123,7 +123,7 @@ Only environment variables, all optional (see `.env.example`):
 | `APP_PUBLIC_URL` | from the request | Public address such as `https://apps.example.com`, used when MCP clients sign in |
 | `APP_DATA_DIR` | `./data`, `/data` in the container | Folder for `app.db`, the token signing key and cookie keys |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `false` | Set `true` behind a reverse proxy that terminates https |
-| `HOST`, `PORT` | `127.0.0.1`, `8450` | Where `run.sh` / `run.bat` publish the app; `HOST=0.0.0.0` opens it to your network |
+| `HOST`, `PORT` | `127.0.0.1`, `8888` | Where `run.sh` / `run.bat` publish the app; `HOST=0.0.0.0` opens it to your network |
 
 ## Deploy
 

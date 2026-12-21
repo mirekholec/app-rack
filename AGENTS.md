@@ -7,7 +7,7 @@ Self-hosted mini apps for one person (or a few), with an MCP server so AI assist
 - The app in `src` must run with `./run.sh` (and `run.bat` on Windows).
 - English only in code, comments, UI texts and MCP tool descriptions.
 - Run `dotnet test AppRack.slnx` after every change; it must stay green.
-- The `data` folder and port 8450 belong to the user's running app: never delete or reset `data`. Start your own runs
+- The `data` folder and port 8888 belong to the user's running app: never delete or reset `data`. Start your own runs
   with a temporary `APP_DATA_DIR` and a free port, and stop only the processes you started.
 - Every mini app page uses the layout `<main class="app-page">` (one column, max 880 px) and the same header (`app-bar`): first icon links
   to the launcher `/`, second icon with the app name links to the app home `/{app}/`. Template in
@@ -23,7 +23,7 @@ Self-hosted mini apps for one person (or a few), with an MCP server so AI assist
 - Ask only about product decisions (what the app should do or show), never about files or code structure.
 - When a request is vague, build the simplest version that does what was asked and say what you left out.
 - Finish with a short plain-language summary and how to try it: restart with `./run.sh` (`run.bat` on Windows), then
-  open http://127.0.0.1:8450/{app}/.
+  open http://127.0.0.1:8888/{app}/.
 
 ## Stack
 
@@ -53,7 +53,7 @@ Self-hosted mini apps for one person (or a few), with an MCP server so AI assist
 
 ## Commands
 
-- Run: `./run.sh` or `run.bat` (Docker Compose, http://127.0.0.1:8450, user `admin` / `admin` on a fresh database)
+- Run: `./run.sh` or `run.bat` (Docker Compose, http://127.0.0.1:8888, user `admin` / `admin` on a fresh database)
 - Run without Docker while developing: `dotnet run --project src/AppRack` (same port, same `data` folder)
 - Your own test run: `APP_DATA_DIR=<temp dir> dotnet run --project src/AppRack --no-launch-profile --urls http://127.0.0.1:<free port>`
 - Test: `dotnet test AppRack.slnx`

@@ -4,9 +4,9 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  "forwardPorts": [8450],
+  "forwardPorts": [8888],
   "portsAttributes": {
-    "8450": { "label": "App Rack", "onAutoForward": "openBrowser" }
+    "8888": { "label": "App Rack", "onAutoForward": "openBrowser" }
   },
   "postCreateCommand": "dotnet tool restore && dotnet restore AppRack.slnx",
   "customizations": {

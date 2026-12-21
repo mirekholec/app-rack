@@ -64,12 +64,12 @@ has one, in test mode too.
 - `dotnet test AppRack.slnx` must be green. Fix the app or the schema that is wrong; never loosen a schema or a test
   just to pass.
 - Try the page in your own run (temporary `APP_DATA_DIR`, free port, see `AGENTS.md`): load, add, edit, delete,
-  reload. Never touch `data/` or port 8450. Stop only what you started.
+  reload. Never touch `data/` or port 8888. Stop only what you started.
 
 ## 5. Report
 
 Short plain-language summary in the user's language: what the app does, which mode it runs in, what you left out.
-How to try it: restart with `./run.sh` (`run.bat` on Windows), open `http://127.0.0.1:8450/{app}/`.
+How to try it: restart with `./run.sh` (`run.bat` on Windows), open `http://127.0.0.1:8888/{app}/`.
 In test mode add: to move to the database later, just ask ("switch {app} to the database"); you remove
 `data-test-mode` and the test data stays behind in the browser.
 
