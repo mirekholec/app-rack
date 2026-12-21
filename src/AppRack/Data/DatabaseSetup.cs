@@ -16,6 +16,10 @@ public static class DatabaseSetup
                 .Seed(context, provider.GetRequiredService<TimeProvider>()))
             .UseAsyncSeeding((context, _, cancellationToken) => provider.GetRequiredService<InitialData>()
                 .SeedAsync(context, provider.GetRequiredService<TimeProvider>(), cancellationToken)));
+
+        // A copy of app.db in {APP_DATA_DIR}/backup at least once every 24 hours.
+        services.AddSingleton<DatabaseBackup>();
+        services.AddHostedService<DatabaseBackupService>();
         return services;
     }
 

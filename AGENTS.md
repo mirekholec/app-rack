@@ -33,6 +33,8 @@ Self-hosted mini apps for one person (or a few), with an MCP server so AI assist
 - A new database starts with the documents in `src/AppRack/Data/Seed/app-data.json` (EF Core seeding, only when the
   database has no users and no documents). Users are never seeded; the first user is `admin`.
 - One `AppDbContext` with two tables: `AppData` (documents of all mini apps) and `Users`.
+- A background service copies `app.db` to `data/backup` at least once every 24 hours and keeps the newest 7:
+  `Data/DatabaseBackup.cs`.
 - Frontend without a build step: static files in `src/AppRack/wwwroot`.
 - Configuration only through environment variables (`.env.example`).
 

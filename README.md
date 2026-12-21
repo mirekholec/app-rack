@@ -137,7 +137,7 @@ Only environment variables, all optional (see `.env.example`):
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_PUBLIC_URL` | from the request | Public address such as `https://apps.example.com`, used when MCP clients sign in |
-| `APP_DATA_DIR` | `./data`, `/data` in the container | Folder for `app.db`, the token signing key and cookie keys |
+| `APP_DATA_DIR` | `./data`, `/data` in the container | Folder for `app.db`, its daily backups (`backup/`), the token signing key and cookie keys |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `false` | Set `true` behind a reverse proxy that terminates https |
 | `HOST`, `PORT` | `127.0.0.1`, `8888` | Where `run.sh` / `run.bat` publish the app; `HOST=0.0.0.0` opens it to your network |
 
@@ -147,6 +147,8 @@ Any host that runs a container works: a VPS with Docker, Azure Container Apps, R
 
 - Mount a persistent volume at `/data`. It holds everything: the database, the key that signs MCP tokens and the
   keys that encrypt login cookies.
+- The app keeps a copy of the database in `/data/backup` (`data/backup` locally) at least once every 24 hours and
+  keeps the newest 7. The copies sit on the same volume, so copy them elsewhere for real off-site backups.
 - Serve it over https. Behind a proxy set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` or `APP_PUBLIC_URL`.
 - Sign in as `admin` / `admin` right after the first start and set the new password the app asks for.
 
