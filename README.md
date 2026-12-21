@@ -10,7 +10,7 @@ the agent writes the app, its data storage and the MCP tools, so AI assistants s
 same data you see in the browser.
 
 <p align="center">
-  <img src="docs/img/launcher.png" alt="The App Rack launcher with the Start and Users apps" width="785">
+  <img src="docs/img/architecture.png" alt="The App Rack architecture" width="785">
 </p>
 
 - **Mini apps** are plain HTML, CSS and JavaScript in a folder. No build step, no npm, nothing to set up.
@@ -23,7 +23,7 @@ same data you see in the browser.
 It ships with two apps: **Start** (your quick start tips, also readable over MCP) and **Users** (who can sign in).
 
 <p align="center">
-  <img src="docs/img/architecture.png" alt="The App Rack architecture" width="785">
+  <img src="docs/img/launcher.png" alt="The App Rack launcher with the Start and Users apps" width="785">
 </p>
 
 ## Quick start
