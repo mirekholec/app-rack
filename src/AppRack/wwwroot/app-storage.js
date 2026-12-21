@@ -41,21 +41,31 @@
     return value === undefined || value === null ? null : JSON.stringify(value);
   }
 
-  function redirectToLogin() {
+  function redirectTo(page) {
     var location = global.location;
     var returnUrl = location.pathname + location.search + location.hash;
-    location.href = "/login/?returnUrl=" + encodeURIComponent(returnUrl);
+    location.href = page + "?returnUrl=" + encodeURIComponent(returnUrl);
+  }
+
+  function redirectError(message) {
+    var error = new Error(message);
+    error.loginRequired = true;
+    return error;
   }
 
   // fetch() for App Rack APIs. An expired login must never look like empty data (the app could overwrite it),
-  // so 401 redirects to the login page and throws an error with loginRequired = true.
+  // so 401 redirects to the login page and throws an error with loginRequired = true. A user who signed in with a
+  // weak password (403 with X-Password-Change-Required) is sent to set a new password the same way.
   async function request(url, init) {
     var response = await fetch(url, init);
     if (response.status === 401) {
-      redirectToLogin();
-      var error = new Error("You are signed out. Redirecting to the login page...");
-      error.loginRequired = true;
-      throw error;
+      redirectTo("/login/");
+      throw redirectError("You are signed out. Redirecting to the login page...");
+    }
+
+    if (response.status === 403 && response.headers.get("X-Password-Change-Required")) {
+      redirectTo("/login/password/");
+      throw redirectError("Set a new password first. Redirecting...");
     }
 
     return response;

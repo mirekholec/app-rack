@@ -20,13 +20,24 @@ public static class AuthSetup
     public const string CookieName = "app_rack";
     public const string AppsPolicy = "Apps";
     public const string McpPolicy = "Mcp";
+
+    /// <summary>Signed in, even when a new password is still required: only for setting that password.</summary>
+    public const string PasswordChangePolicy = "PasswordChange";
+
     public const string LoginPath = "/login/";
+    public const string PasswordChangePath = "/login/password/";
+
+    /// <summary>Response header of a request refused until the user sets a new password; app-storage.js then opens that page.</summary>
+    public const string PasswordChangeHeader = "X-Password-Change-Required";
 
     /// <summary>How long a remembered sign-in lasts without a visit; every visit renews it.</summary>
     public static readonly TimeSpan CookieLifetime = TimeSpan.FromDays(30);
 
     public const string SubjectClaim = "sub";
     public const string NameClaim = "name";
+
+    /// <summary>In the login cookie of a user who signed in with a password that breaks <see cref="PasswordPolicy"/>.</summary>
+    public const string PasswordChangeClaim = "password_change";
 
     public static IServiceCollection AddAppRackAuthentication(this IServiceCollection services, AppRackSettings settings)
     {
@@ -61,10 +72,14 @@ public static class AuthSetup
                         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                         return Task.CompletedTask;
                     },
-                    OnRedirectToAccessDenied = context =>
+                    OnRedirectToAccessDenied = async context =>
                     {
                         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                        return Task.CompletedTask;
+                        if (context.HttpContext.User.MustChangePassword())
+                        {
+                            context.Response.Headers[PasswordChangeHeader] = "1";
+                            await context.Response.WriteAsJsonAsync(new { message = "Set a new password first." });
+                        }
                     },
                     // A deleted user loses access immediately, not when the cookie expires.
                     OnValidatePrincipal = async context =>
@@ -117,18 +132,29 @@ public static class AuthSetup
             });
 
         services.AddAuthorizationBuilder()
-            .AddPolicy(AppsPolicy, policy => policy.AddAuthenticationSchemes(CookieScheme).RequireAuthenticatedUser())
+            .AddPolicy(AppsPolicy, policy => policy
+                .AddAuthenticationSchemes(CookieScheme)
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => !context.User.MustChangePassword()))
+            .AddPolicy(PasswordChangePolicy, policy => policy.AddAuthenticationSchemes(CookieScheme).RequireAuthenticatedUser())
             .AddPolicy(McpPolicy, policy => policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme).RequireAuthenticatedUser());
 
         return services;
     }
 
-    public static ClaimsPrincipal CreatePrincipal(Data.User user) =>
-        new(new ClaimsIdentity(
-            [new Claim(SubjectClaim, user.Id.ToString()), new Claim(NameClaim, user.Username)],
-            CookieScheme,
-            NameClaim,
-            "role"));
+    /// <param name="mustChangePassword">The user signed in with a weak password and can only set a new one.</param>
+    public static ClaimsPrincipal CreatePrincipal(Data.User user, bool mustChangePassword = false)
+    {
+        List<Claim> claims = [new(SubjectClaim, user.Id.ToString()), new(NameClaim, user.Username)];
+        if (mustChangePassword)
+        {
+            claims.Add(new Claim(PasswordChangeClaim, "1"));
+        }
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieScheme, NameClaim, "role"));
+    }
+
+    public static bool MustChangePassword(this ClaimsPrincipal principal) => principal.HasClaim(claim => claim.Type == PasswordChangeClaim);
 
     public static Guid? UserId(this ClaimsPrincipal principal) =>
         Guid.TryParse(principal.FindFirstValue(SubjectClaim), out var id) ? id : null;

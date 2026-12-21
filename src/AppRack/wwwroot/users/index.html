@@ -33,10 +33,10 @@
             </div>
             <div class="field">
                 <label for="password">Password</label>
-                <input type="password" id="password" minlength="8" autocomplete="new-password" required>
+                <input type="password" id="password" minlength="12" maxlength="128" autocomplete="new-password" required>
             </div>
         </div>
-        <p class="hint">Lowercase letters, digits, dot, dash and underscore. Password at least 8 characters.</p>
+        <p class="hint">Username: lowercase letters, digits, dot, dash and underscore. Password: at least 12 characters with a lowercase letter, an uppercase letter and a digit, and without the username.</p>
         <button type="submit" class="btn">Add user</button>
     </form>
 </main>

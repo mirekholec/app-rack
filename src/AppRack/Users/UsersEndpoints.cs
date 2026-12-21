@@ -42,9 +42,9 @@ public static class UsersEndpoints
             return Error("Username can contain only lowercase letters, digits, '.', '-' and '_' (at most 50 characters).");
         }
 
-        if (!IsValidPassword(request.Password))
+        if (PasswordPolicy.Problem(username, request.Password) is { } problem)
         {
-            return Error($"Password must have at least {UserStore.MinPasswordLength} characters.");
+            return Error(problem);
         }
 
         if (await store.ExistsAsync(username, cancellationToken))
@@ -69,14 +69,14 @@ public static class UsersEndpoints
             return AdminOnly("change the password of another user");
         }
 
-        if (!IsValidPassword(request.Password))
-        {
-            return Error($"Password must have at least {UserStore.MinPasswordLength} characters.");
-        }
-
         if (await store.FindAsync(id, cancellationToken) is not { } user)
         {
             return Results.NotFound();
+        }
+
+        if (PasswordPolicy.Problem(user.Username, request.Password) is { } problem)
+        {
+            return Error(problem);
         }
 
         await store.SetPasswordAsync(user, request.Password!, cancellationToken);
@@ -112,9 +112,6 @@ public static class UsersEndpoints
         await store.DeleteAsync(user, cancellationToken);
         return Results.NoContent();
     }
-
-    private static bool IsValidPassword(string? password) =>
-        password is not null && password.Length >= UserStore.MinPasswordLength;
 
     private static IResult Error(string message) => Results.BadRequest(new { message });
 

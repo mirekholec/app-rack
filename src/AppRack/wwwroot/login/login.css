@@ -1,4 +1,4 @@
-/* Login page, also used by the OAuth approval page (/authorize). */
+/* Login page, also used by the new password page (login/password/) and the OAuth approval page (/authorize). */
 body {
     display: grid;
     place-items: center;
@@ -73,4 +73,10 @@ form .btn {
 .actions .btn {
     flex: 1;
     margin: 0;
+}
+
+.rules {
+    margin: 0 0 14px;
+    color: var(--color-text-muted);
+    font-size: 13px;
 }

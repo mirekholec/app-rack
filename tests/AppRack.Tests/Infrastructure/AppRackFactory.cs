@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AppRack.Auth;
 using AppRack.Data;
+using AppRack.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -20,7 +21,11 @@ namespace AppRack.Tests.Infrastructure;
 public sealed class AppRackFactory(InitialData? initialData = null) : WebApplicationFactory<Program>
 {
     public const string Origin = "http://localhost";
-    public const string AdminPassword = AppRackSettings.DefaultAdminPassword;
+
+    /// <summary>The admin's password in tests. The real first password (admin) only leads to the new password page.</summary>
+    public const string AdminPassword = "Strong-Pass-123";
+
+    private bool adminPasswordSet;
 
     private readonly string dataDirectory = Path.Combine(Path.GetTempPath(), "app-rack-tests", Guid.NewGuid().ToString("N"));
 
@@ -38,6 +43,11 @@ public sealed class AppRackFactory(InitialData? initialData = null) : WebApplica
     /// <summary>A browser signed in as <paramref name="username"/>.</summary>
     public async Task<HttpClient> SignInAsync(string username = "admin", string password = AdminPassword)
     {
+        if (username == AppRackSettings.DefaultAdminUsername && password == AdminPassword)
+        {
+            await SetAdminPasswordAsync();
+        }
+
         var browser = CreateBrowser();
         var response = await browser.PostAsync("/login", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -47,6 +57,31 @@ public sealed class AppRackFactory(InitialData? initialData = null) : WebApplica
         }));
         Assert.Equal("/", response.Headers.Location?.OriginalString);
         return browser;
+    }
+
+    /// <summary>Gives the admin <see cref="AdminPassword"/> instead of the default one, as after the first sign-in.</summary>
+    public async Task SetAdminPasswordAsync()
+    {
+        if (adminPasswordSet)
+        {
+            return;
+        }
+
+        using var scope = Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserStore>();
+        if (await users.VerifyAsync(AppRackSettings.DefaultAdminUsername, AppRackSettings.DefaultAdminPassword) is { } admin)
+        {
+            await users.SetPasswordAsync(admin, AdminPassword);
+        }
+
+        adminPasswordSet = true;
+    }
+
+    /// <summary>A user whose password was set before the current password rules, straight in the database.</summary>
+    public async Task<User> AddUserWithOldPasswordAsync(string username, string password)
+    {
+        using var scope = Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<UserStore>().AddAsync(username, password);
     }
 
     public async Task<User> GetUserAsync(string username = "admin")

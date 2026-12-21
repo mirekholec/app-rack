@@ -67,7 +67,8 @@
     editor.className = "password-form";
     var input = document.createElement("input");
     input.type = "password";
-    input.minLength = 8;
+    input.minLength = 12;
+    input.maxLength = 128;
     input.required = true;
     input.autocomplete = "new-password";
     input.placeholder = "New password for " + user.username;

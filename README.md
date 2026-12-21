@@ -35,7 +35,9 @@ You need [Docker](https://www.docker.com/products/docker-desktop/). Clone the re
 run.bat           # Windows
 ```
 
-Open http://127.0.0.1:8888 and sign in as **`admin` / `admin`**. Change the password in the Users app.
+Open http://127.0.0.1:8888 and sign in as **`admin` / `admin`**. The first sign-in asks for a new password: at least
+12 characters with a lowercase letter, an uppercase letter and a digit. Any later sign-in with a weaker password asks
+for a new one too.
 `admin` (the first user) adds and deletes users and can reset anyone's password; other users change only their own.
 
 `-d` runs the app in the background and `--stop` stops it. Data stays in the `data` folder; delete it to start over.
@@ -146,7 +148,7 @@ Any host that runs a container works: a VPS with Docker, Azure Container Apps, R
 - Mount a persistent volume at `/data`. It holds everything: the database, the key that signs MCP tokens and the
   keys that encrypt login cookies.
 - Serve it over https. Behind a proxy set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` or `APP_PUBLIC_URL`.
-- Sign in as `admin` / `admin` and change the password in the Users app right after the first start.
+- Sign in as `admin` / `admin` right after the first start and set the new password the app asks for.
 
 **Your own image:** the workflow `.github/workflows/container.yml` runs the tests on pushes to `main`, on version tags
 and on pull requests. It publishes `ghcr.io/mirekholec/app-rack` from `main` (`latest`) and from tags `v1.2.3`

@@ -38,9 +38,10 @@ Self-hosted mini apps for one person (or a few), with an MCP server so AI assist
 
 ## Map
 
-- `/` launcher, `/{app}/` mini apps, `/login/` login page: `wwwroot`
+- `/` launcher, `/{app}/` mini apps, `/login/` login page, `/login/password/` required new password: `wwwroot`
 - `/api/data/{app}/{type}/{key}` app documents: `Apps/AppDataEndpoints.cs`
-- `/api/users`, `/api/me`, `/login`, `/logout`: `Users/`, `Auth/LoginEndpoints.cs`
+- `/api/users`, `/api/me`, `/api/me/password`, `/login`, `/logout`: `Users/`, `Auth/LoginEndpoints.cs`; password rules
+  `Users/PasswordPolicy.cs`
 - `/mcp` MCP server and its tools: `Tools/`; OAuth for MCP clients: `Auth/OAuthEndpoints.cs`
 - `/docs` generated MCP documentation: `Documentation/DocsPage.cs`
 

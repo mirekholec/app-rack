@@ -14,11 +14,11 @@ public sealed class UsersApiTests
         await using var factory = new AppRackFactory();
         var admin = await factory.SignInAsync();
 
-        var response = await admin.PostAsJsonAsync("/api/users", new { username = "  Jane ", password = "jane-password" });
+        var response = await admin.PostAsJsonAsync("/api/users", new { username = "  Jane ", password = "Secret-Pass-42" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal("jane", (await response.Content.ReadFromJsonAsync<UserResponse>())!.Username);
-        await factory.SignInAsync("jane", "jane-password");
+        await factory.SignInAsync("jane", "Secret-Pass-42");
     }
 
     [Fact]
@@ -34,9 +34,10 @@ public sealed class UsersApiTests
     }
 
     [Theory]
-    [InlineData("jane doe", "jane-password", HttpStatusCode.BadRequest)]
+    [InlineData("jane doe", "Secret-Pass-42", HttpStatusCode.BadRequest)]
     [InlineData("jane", "short", HttpStatusCode.BadRequest)]
-    [InlineData("admin", "admin-password", HttpStatusCode.Conflict)]
+    [InlineData("jane", "jane-password", HttpStatusCode.BadRequest)]
+    [InlineData("admin", "Strong-Pass-123", HttpStatusCode.Conflict)]
     public async Task InvalidUsersAreRejected(string username, string password, HttpStatusCode expected)
     {
         await using var factory = new AppRackFactory();
@@ -54,9 +55,9 @@ public sealed class UsersApiTests
         var admin = await factory.SignInAsync();
         var adminId = (await factory.GetUserAsync()).Id;
 
-        (await admin.PutAsJsonAsync($"/api/users/{adminId}/password", new { password = "new-admin-password" })).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync($"/api/users/{adminId}/password", new { password = "New-Secret-42x" })).EnsureSuccessStatusCode();
 
-        await factory.SignInAsync("admin", "new-admin-password");
+        await factory.SignInAsync("admin", "New-Secret-42x");
     }
 
     [Fact]
@@ -74,8 +75,8 @@ public sealed class UsersApiTests
     {
         await using var factory = new AppRackFactory();
         var admin = await factory.SignInAsync();
-        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
-        var jane = await factory.SignInAsync("jane", "jane-password");
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "Secret-Pass-42" })).EnsureSuccessStatusCode();
+        var jane = await factory.SignInAsync("jane", "Secret-Pass-42");
 
         Assert.True((await admin.GetFromJsonAsync<CurrentUser>("/api/me"))!.IsAdmin);
         Assert.False((await jane.GetFromJsonAsync<CurrentUser>("/api/me"))!.IsAdmin);
@@ -88,12 +89,12 @@ public sealed class UsersApiTests
     {
         await using var factory = new AppRackFactory();
         var admin = await factory.SignInAsync();
-        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "Secret-Pass-42" })).EnsureSuccessStatusCode();
         var janeId = (await factory.GetUserAsync("jane")).Id;
 
-        (await admin.PutAsJsonAsync($"/api/users/{janeId}/password", new { password = "reset-by-admin" })).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync($"/api/users/{janeId}/password", new { password = "Reset-Pass-42" })).EnsureSuccessStatusCode();
 
-        await factory.SignInAsync("jane", "reset-by-admin");
+        await factory.SignInAsync("jane", "Reset-Pass-42");
     }
 
     [Fact]
@@ -101,9 +102,9 @@ public sealed class UsersApiTests
     {
         await using var factory = new AppRackFactory();
         var admin = await factory.SignInAsync();
-        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
-        (await admin.PostAsJsonAsync("/api/users", new { username = "joe", password = "joe-password" })).EnsureSuccessStatusCode();
-        var jane = await factory.SignInAsync("jane", "jane-password");
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "Secret-Pass-42" })).EnsureSuccessStatusCode();
+        (await admin.PostAsJsonAsync("/api/users", new { username = "joe", password = "Other-Pass-42" })).EnsureSuccessStatusCode();
+        var jane = await factory.SignInAsync("jane", "Secret-Pass-42");
         var adminId = (await factory.GetUserAsync()).Id;
         var janeId = (await factory.GetUserAsync("jane")).Id;
         var joeId = (await factory.GetUserAsync("joe")).Id;
@@ -112,9 +113,9 @@ public sealed class UsersApiTests
         Assert.Equal(HttpStatusCode.Forbidden, (await jane.PutAsJsonAsync($"/api/users/{joeId}/password", new { password = "taken-over" })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await jane.PostAsJsonAsync("/api/users", new { username = "eve", password = "eve-password" })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await jane.DeleteAsync($"/api/users/{adminId}")).StatusCode);
-        (await jane.PutAsJsonAsync($"/api/users/{janeId}/password", new { password = "new-jane-password" })).EnsureSuccessStatusCode();
+        (await jane.PutAsJsonAsync($"/api/users/{janeId}/password", new { password = "New-Pass-4242" })).EnsureSuccessStatusCode();
 
         await factory.SignInAsync("admin");
-        await factory.SignInAsync("jane", "new-jane-password");
+        await factory.SignInAsync("jane", "New-Pass-4242");
     }
 }

@@ -313,9 +313,15 @@ public static class DocsEndpoints
         // Only for signed-in users; the browser is sent to the login page and back.
         endpoints.MapGet("/docs", async (HttpContext context, DocsPage page) =>
         {
-            if (!(await context.AuthenticateAsync(AuthSetup.CookieScheme)).Succeeded)
+            var login = await context.AuthenticateAsync(AuthSetup.CookieScheme);
+            if (!login.Succeeded)
             {
                 return Results.Redirect(LoginEndpoints.LoginUrl(context.Request.Path));
+            }
+
+            if (login.Principal!.MustChangePassword())
+            {
+                return Results.Redirect(LoginEndpoints.PasswordChangeUrl(context.Request.Path));
             }
 
             context.Response.Headers.CacheControl = "no-store";

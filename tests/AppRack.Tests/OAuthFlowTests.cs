@@ -16,6 +16,24 @@ public sealed class OAuthFlowTests
     private const string Resource = $"{AppRackFactory.Origin}/mcp";
 
     [Fact]
+    public async Task UserWithWeakPasswordSetsANewOneBeforeAllowingAClient()
+    {
+        await using var factory = new AppRackFactory();
+        var browser = factory.CreateBrowser();
+        var clientId = await RegisterAsync(browser);
+        var (_, challenge) = Pkce();
+        await browser.PostAsync("/login", AuthTests.Form(("username", "admin"), ("password", AppRackSettings.DefaultAdminPassword), ("returnUrl", "/")));
+
+        var consent = await browser.GetAsync(QueryHelpers.AddQueryString("/authorize", AuthorizeParameters(clientId, challenge)));
+        var approved = await browser.PostAsync("/authorize", new FormUrlEncodedContent(
+            AuthorizeParameters(clientId, challenge).Append(new("decision", "allow"))));
+
+        Assert.StartsWith("/login/password/?returnUrl=%2Fauthorize", consent.Headers.Location?.OriginalString);
+        Assert.StartsWith("/login/", approved.Headers.Location?.OriginalString);
+        Assert.DoesNotContain("code=", approved.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task ClientGetsTokenAfterUserAllowsIt()
     {
         await using var factory = new AppRackFactory();

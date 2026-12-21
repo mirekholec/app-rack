@@ -11,8 +11,6 @@ public sealed partial class UserStore(
     TimeProvider time,
     ILogger<UserStore> logger)
 {
-    public const int MinPasswordLength = 8;
-
     private static readonly PasswordHasher<User> Hasher = new();
 
     /// <summary>Lowercase letters, digits, dot, dash and underscore; 1 to 50 characters.</summary>
@@ -31,7 +29,7 @@ public sealed partial class UserStore(
 
         await AddAsync(AppRackSettings.DefaultAdminUsername, AppRackSettings.DefaultAdminPassword, cancellationToken);
         logger.LogWarning(
-            "Created user '{Username}' with the password '{Password}'. Change it in the Users app.",
+            "Created user '{Username}' with the password '{Password}'. A new password is required at the first sign-in.",
             AppRackSettings.DefaultAdminUsername,
             AppRackSettings.DefaultAdminPassword);
     }

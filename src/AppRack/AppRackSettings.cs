@@ -5,7 +5,7 @@ namespace AppRack;
 /// </summary>
 public sealed class AppRackSettings
 {
-    /// <summary>The first user, created in an empty database. The password is changed in the Users app.</summary>
+    /// <summary>The first user, created in an empty database. The first sign-in asks for a new password.</summary>
     public const string DefaultAdminUsername = "admin";
     public const string DefaultAdminPassword = "admin";
 

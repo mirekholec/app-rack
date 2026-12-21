@@ -46,6 +46,7 @@ public sealed class AuthTests
     public async Task LoginReturnsOnlyToLocalPages()
     {
         await using var factory = new AppRackFactory();
+        await factory.SetAdminPasswordAsync();
         var browser = factory.CreateBrowser();
 
         var response = await browser.PostAsync("/login", Form(("username", "admin"), ("password", AppRackFactory.AdminPassword), ("returnUrl", "//evil.example/")));
@@ -82,8 +83,8 @@ public sealed class AuthTests
     {
         await using var factory = new AppRackFactory();
         var admin = await factory.SignInAsync();
-        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
-        var jane = await factory.SignInAsync("jane", "jane-password");
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "Secret-Pass-42" })).EnsureSuccessStatusCode();
+        var jane = await factory.SignInAsync("jane", "Secret-Pass-42");
         var janeId = (await factory.GetUserAsync("jane")).Id;
 
         (await admin.DeleteAsync($"/api/users/{janeId}")).EnsureSuccessStatusCode();
@@ -109,6 +110,7 @@ public sealed class AuthTests
     public async Task RememberMeKeepsTheSignInAfterTheBrowserCloses()
     {
         await using var factory = new AppRackFactory();
+        await factory.SetAdminPasswordAsync();
         var browser = factory.CreateBrowser();
 
         var response = await browser.PostAsync("/login", Form(("username", "admin"), ("password", AppRackFactory.AdminPassword), ("returnUrl", "/"), ("remember", "true")));
@@ -122,6 +124,7 @@ public sealed class AuthTests
     public async Task WithoutRememberMeTheSignInEndsWithTheBrowserSession()
     {
         await using var factory = new AppRackFactory();
+        await factory.SetAdminPasswordAsync();
         var browser = factory.CreateBrowser();
 
         var response = await browser.PostAsync("/login", Form(("username", "admin"), ("password", AppRackFactory.AdminPassword), ("returnUrl", "/")));

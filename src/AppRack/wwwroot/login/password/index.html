@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>New password - App Rack</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../theme.css">
+    <link rel="stylesheet" href="../login.css">
+</head>
+<body>
+<main class="card">
+    <img class="logo" src="../../favicon.svg" alt="" width="40" height="40">
+    <h1>Set a new password</h1>
+    <p class="hint">Your password is too weak. Choose a new one before you continue.</p>
+    <p class="error" id="error" role="alert" hidden></p>
+    <form id="password-form">
+        <div class="field">
+            <label for="password">New password</label>
+            <input type="password" id="password" minlength="12" maxlength="128" autocomplete="new-password" required autofocus>
+        </div>
+        <div class="field">
+            <label for="repeat">Repeat the new password</label>
+            <input type="password" id="repeat" minlength="12" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <p class="rules">At least 12 characters with a lowercase letter, an uppercase letter and a digit, and without the username.</p>
+        <button type="submit" class="btn">Save and continue</button>
+    </form>
+</main>
+<script src="password.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ paths:
 
 - One app = one folder `wwwroot/{app}/` served at `/{app}/`. Lowercase name with dashes; it is also the `app` in storage.
 - Reserved names, never used for an app: `launcher` (the launcher saves its tile layout as data of the app `launcher`),
-  `login` (the login page) and the server paths `api`, `mcp`, `docs`, `health`, `authorize`, `token`, `register`,
+  `login` (the login page and `login/password/`, the required new password) and the server paths `api`, `mcp`, `docs`, `health`, `authorize`, `token`, `register`,
   `logout`.
 - Inside: `index.html`, `app.css`, `app.js`, `favicon.svg`, more files as needed. Optional `AGENTS.md` with notes for
   agents about that app (the server never serves `.md` files).

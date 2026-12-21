@@ -121,6 +121,11 @@ public static class OAuthEndpoints
             return Results.Redirect(LoginEndpoints.LoginUrl(context.Request.Path + context.Request.QueryString));
         }
 
+        if (login.Principal!.MustChangePassword())
+        {
+            return Results.Redirect(LoginEndpoints.PasswordChangeUrl(context.Request.Path + context.Request.QueryString));
+        }
+
         // The approval page must never be shown inside a frame of another site (clickjacking).
         context.Response.Headers.XFrameOptions = "DENY";
         context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
@@ -144,7 +149,7 @@ public static class OAuthEndpoints
         }
 
         var login = await context.AuthenticateAsync(AuthSetup.CookieScheme);
-        if (!login.Succeeded || login.Principal!.UserId() is not { } userId)
+        if (!login.Succeeded || login.Principal!.MustChangePassword() || login.Principal.UserId() is not { } userId)
         {
             return Results.Redirect(LoginEndpoints.LoginUrl("/"));
         }
