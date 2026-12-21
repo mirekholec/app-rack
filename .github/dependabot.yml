@@ -8,6 +8,10 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+    # Microsoft packages follow the .NET version of the project, so a new major .NET version is a manual upgrade.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -15,7 +19,11 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # The base images follow the .NET version of the project, so a new major .NET version is a manual upgrade.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
