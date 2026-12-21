@@ -39,8 +39,11 @@ public static class LoginEndpoints
         return Results.Redirect(AuthSetup.LoginPath);
     }
 
-    private static IResult Me(HttpContext context) =>
-        Results.Ok(new CurrentUser(context.User.UserId()!.Value, context.User.Identity!.Name!));
+    private static async Task<IResult> Me(HttpContext context, UserStore users)
+    {
+        var id = context.User.UserId()!.Value;
+        return Results.Ok(new CurrentUser(id, context.User.Identity!.Name!, await users.IsAdminAsync(id, context.RequestAborted)));
+    }
 
     /// <summary>Login page that returns to <paramref name="returnUrl"/> after a successful sign-in.</summary>
     public static string LoginUrl(string returnUrl, bool failed = false)
@@ -54,4 +57,4 @@ public static class LoginEndpoints
         url is { Length: > 0 } && url[0] == '/' && !url.StartsWith("//") && !url.StartsWith("/\\") ? url : "/";
 }
 
-public sealed record CurrentUser(Guid Id, string Username);
+public sealed record CurrentUser(Guid Id, string Username, bool IsAdmin);

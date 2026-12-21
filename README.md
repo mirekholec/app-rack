@@ -36,6 +36,7 @@ run.bat           # Windows
 ```
 
 Open http://127.0.0.1:8888 and sign in as **`admin` / `admin`**. Change the password in the Users app.
+`admin` (the first user) adds and deletes users and can reset anyone's password; other users change only their own.
 
 `-d` runs the app in the background and `--stop` stops it. Data stays in the `data` folder; delete it to start over.
 A new database starts with the content in `src/AppRack/Data/Seed/app-data.json`, so every copy of the repository
@@ -44,7 +45,7 @@ opens with the same apps and data.
 **Just try it, without the source code**
 
 ```bash
-docker run -p 8888:8080 -v ./data:/data ghcr.io/mirekholec/app-rack:latest
+docker run -p 127.0.0.1:8888:8080 -v ./data:/data ghcr.io/mirekholec/app-rack:latest
 ```
 
 **No Docker on your machine:** open the repository in GitHub Codespaces or a VS Code dev container; it has Docker and

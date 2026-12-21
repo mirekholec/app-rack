@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using AppRack.Auth;
 using AppRack.Tests.Infrastructure;
 using AppRack.Users;
 
@@ -66,5 +67,54 @@ public sealed class UsersApiTests
         var adminId = (await factory.GetUserAsync()).Id;
 
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.DeleteAsync($"/api/users/{adminId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task FirstUserIsTheAdmin()
+    {
+        await using var factory = new AppRackFactory();
+        var admin = await factory.SignInAsync();
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
+        var jane = await factory.SignInAsync("jane", "jane-password");
+
+        Assert.True((await admin.GetFromJsonAsync<CurrentUser>("/api/me"))!.IsAdmin);
+        Assert.False((await jane.GetFromJsonAsync<CurrentUser>("/api/me"))!.IsAdmin);
+        var users = (await jane.GetFromJsonAsync<UserListResponse>("/api/users"))!.Items;
+        Assert.Equal("admin", Assert.Single(users, user => user.IsAdmin).Username);
+    }
+
+    [Fact]
+    public async Task AdminChangesPasswordOfAnotherUser()
+    {
+        await using var factory = new AppRackFactory();
+        var admin = await factory.SignInAsync();
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
+        var janeId = (await factory.GetUserAsync("jane")).Id;
+
+        (await admin.PutAsJsonAsync($"/api/users/{janeId}/password", new { password = "reset-by-admin" })).EnsureSuccessStatusCode();
+
+        await factory.SignInAsync("jane", "reset-by-admin");
+    }
+
+    [Fact]
+    public async Task OtherUsersManageOnlyTheirOwnPassword()
+    {
+        await using var factory = new AppRackFactory();
+        var admin = await factory.SignInAsync();
+        (await admin.PostAsJsonAsync("/api/users", new { username = "jane", password = "jane-password" })).EnsureSuccessStatusCode();
+        (await admin.PostAsJsonAsync("/api/users", new { username = "joe", password = "joe-password" })).EnsureSuccessStatusCode();
+        var jane = await factory.SignInAsync("jane", "jane-password");
+        var adminId = (await factory.GetUserAsync()).Id;
+        var janeId = (await factory.GetUserAsync("jane")).Id;
+        var joeId = (await factory.GetUserAsync("joe")).Id;
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await jane.PutAsJsonAsync($"/api/users/{adminId}/password", new { password = "taken-over" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await jane.PutAsJsonAsync($"/api/users/{joeId}/password", new { password = "taken-over" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await jane.PostAsJsonAsync("/api/users", new { username = "eve", password = "eve-password" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await jane.DeleteAsync($"/api/users/{adminId}")).StatusCode);
+        (await jane.PutAsJsonAsync($"/api/users/{janeId}/password", new { password = "new-jane-password" })).EnsureSuccessStatusCode();
+
+        await factory.SignInAsync("admin");
+        await factory.SignInAsync("jane", "new-jane-password");
     }
 }

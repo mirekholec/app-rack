@@ -1,5 +1,5 @@
 # App Rack container image. Build: docker build -t app-rack .
-# Run:   docker run -p 8888:8080 -v ./data:/data app-rack   (or ./run.sh)
+# Run:   docker run -p 127.0.0.1:8888:8080 -v ./data:/data app-rack   (or ./run.sh)
 
 # The SDK always runs natively on the build machine and publishes for the target architecture (amd64 or arm64),
 # so a multi-platform build needs no emulation.

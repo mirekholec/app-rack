@@ -1,5 +1,6 @@
 // Users: list, add, change password and delete. Talks to /api/users (not to app data storage, so password
-// hashes never leave the server).
+// hashes never leave the server). Only the admin (the first user) manages other users; everyone else can change
+// just their own password.
 (function() {
   "use strict";
 
@@ -11,6 +12,7 @@
   var dateFormat = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric" });
 
   var currentUserId = null;
+  var currentUserIsAdmin = false;
 
   function showError(message) {
     errorBox.textContent = message || "";
@@ -85,6 +87,13 @@
     input.focus();
   }
 
+  function badge(text) {
+    var element = document.createElement("span");
+    element.className = "badge";
+    element.textContent = text;
+    return element;
+  }
+
   function render(users) {
     list.replaceChildren();
     users.forEach(function(user) {
@@ -98,12 +107,8 @@
       name.textContent = user.username;
       row.append(name);
 
-      if (user.id === currentUserId) {
-        var badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = "you";
-        row.append(badge);
-      }
+      if (user.isAdmin) row.append(badge("admin"));
+      if (user.id === currentUserId) row.append(badge("you"));
 
       var created = document.createElement("span");
       created.className = "user-created";
@@ -111,8 +116,10 @@
 
       var actions = document.createElement("div");
       actions.className = "user-actions";
-      actions.append(button("Change password", "btn-secondary", function() { togglePasswordForm(user, item); }));
-      if (user.id !== currentUserId) {
+      if (currentUserIsAdmin || user.id === currentUserId) {
+        actions.append(button("Change password", "btn-secondary", function() { togglePasswordForm(user, item); }));
+      }
+      if (currentUserIsAdmin && user.id !== currentUserId) {
         actions.append(button("Delete", "btn-danger", function() { remove(user); }));
       }
 
@@ -148,6 +155,8 @@
     var loaded = await run(async function() {
       var me = await AppRackStorage.requireLogin();
       currentUserId = me.id;
+      currentUserIsAdmin = me.isAdmin;
+      form.hidden = !me.isAdmin;
       await refresh();
     });
     if (loaded || !errorBox.hidden) {

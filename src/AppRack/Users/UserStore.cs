@@ -60,6 +60,13 @@ public sealed partial class UserStore(
     public Task<List<User>> ListAsync(CancellationToken cancellationToken = default) =>
         db.Users.OrderBy(user => user.Username).ToListAsync(cancellationToken);
 
+    /// <summary>The admin is the first user ever created; only the admin manages other users.</summary>
+    public async Task<bool> IsAdminAsync(Guid? id, CancellationToken cancellationToken = default) =>
+        id is not null && await AdminIdAsync(cancellationToken) == id;
+
+    public Task<Guid> AdminIdAsync(CancellationToken cancellationToken = default) =>
+        db.Users.OrderBy(user => user.Created).ThenBy(user => user.Id).Select(user => user.Id).FirstOrDefaultAsync(cancellationToken);
+
     public Task<bool> ExistsAsync(string username, CancellationToken cancellationToken = default) =>
         db.Users.AnyAsync(user => user.Username == username, cancellationToken);
 
