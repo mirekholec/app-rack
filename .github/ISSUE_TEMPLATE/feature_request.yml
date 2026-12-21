@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an improvement of App Rack itself.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Your own mini apps belong in your fork; this is for changes of the starter itself.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like to see
+    validations:
+      required: true

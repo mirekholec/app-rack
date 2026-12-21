@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ./run.sh
+        2. Open http://127.0.0.1:8888/...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: run
+    attributes:
+      label: How do you run App Rack
+      options:
+        - run.sh / run.bat (Docker Compose)
+        - Image from ghcr.io
+        - dotnet run
+        - Codespaces or dev container
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Output of the app or the browser console, if any.
+      render: text

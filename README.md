@@ -1,8 +1,17 @@
 # App Rack
 
+[![Build](https://github.com/mirekholec/app-rack/actions/workflows/container.yml/badge.svg)](https://github.com/mirekholec/app-rack/actions/workflows/container.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg)](https://dotnet.microsoft.com/)
+[![MCP server](https://img.shields.io/badge/MCP-server-2C5591.svg)](https://modelcontextprotocol.io/)
+
 Your own rack of small web apps that an AI coding agent builds for you. You describe what you need in plain words;
 the agent writes the app, its data storage and the MCP tools, so AI assistants such as Claude can then work with the
 same data you see in the browser.
+
+<p align="center">
+  <img src="docs/img/launcher.png" alt="The App Rack launcher with the Start and Users apps" width="785">
+</p>
 
 - **Mini apps** are plain HTML, CSS and JavaScript in a folder. No build step, no npm, nothing to set up.
 - **One table** stores the data of every app as JSON documents, guarded by JSON schemas.
@@ -158,6 +167,24 @@ tests/AppRack.Tests/    the safety net
 
 ASP.NET Core 10 with Minimal APIs, EF Core 10 with SQLite (migrations apply at startup), the official MCP C# SDK.
 
+## Contributing
+
+Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Found a security problem? Follow
+[SECURITY.md](SECURITY.md) instead of opening a public issue.
+
 ## License
 
 [MIT](LICENSE)
+
+## About the author
+
+App Rack is made by **Miroslav Holec**. I help professional developers and software teams use AI in software
+development.
+
+- I teach teams to work with AI coding agents such as Claude Code and GitHub Copilot: the principles and the setup of
+  the harness, not a catalog of features.
+- Corporate trainings, online workshops and conference talks on agentic engineering across the whole SDLC.
+- I run my own business on mini apps like these, connected to my AI assistants through one MCP server. App Rack is
+  the open-source starting point of that setup.
+
+[holec.ai](https://holec.ai) · [mirek@miroslavholec.cz](mailto:mirek@miroslavholec.cz)
