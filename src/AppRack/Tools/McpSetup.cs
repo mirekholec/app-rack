@@ -3,6 +3,10 @@ using AppRack.Auth;
 using AppRack.Documentation;
 using AppRack.Tools.Errors;
 using AppRack.Tools.GetQuickStartTips;
+using ModelContextProtocol.Extensions.Skills;
+
+// The Skills extension is experimental in the SDK (MCPEXP005); App Rack uses it on purpose as a demo.
+#pragma warning disable MCPEXP005
 
 namespace AppRack.Tools;
 
@@ -16,6 +20,9 @@ public static class McpSetup
     public static readonly string ServerVersion = typeof(McpSetup).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
         .InformationalVersion;
+
+    /// <summary>Agent Skills served over MCP, copied next to the app from src/AppRack/Skills.</summary>
+    public static readonly string SkillsDirectory = Path.Combine(AppContext.BaseDirectory, "Skills");
 
     public static IServiceCollection AddAppRackMcp(this IServiceCollection services)
     {
@@ -31,12 +38,15 @@ public static class McpSetup
                     Title = "App Rack",
                     Version = ServerVersion,
                     // Sent with every response, so keep it a short list of what the tools cover.
-                    Description = "Quick start tips"
+                    Description = "Quick start tips, quick start checklist skill"
                 };
             })
             .WithHttpTransport(options => options.Stateless = true)
             .WithRequestFilters(filters => filters.AddCallToolFilter(ToolErrorFilter.Create))
-            .WithTools<GetQuickStartTipsTool>();
+            .WithTools<GetQuickStartTipsTool>()
+            // Demo of the MCP Skills extension (SEP-2640): every folder in Skills/ with a SKILL.md is one skill,
+            // listed by skills/list and skills/get, and each of its files is a skill:// resource.
+            .WithSkillsFromSubdirectories(SkillsDirectory);
 
         services.AddSingleton<DocsPage>();
         return services;

@@ -6,18 +6,24 @@ using AppRack.Tools;
 using AppRack.Tools.Errors;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
+using ModelContextProtocol.Extensions.Skills;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+
+// The Skills extension is experimental in the SDK (MCPEXP005); App Rack uses it on purpose as a demo.
+#pragma warning disable MCPEXP005
 
 namespace AppRack.Documentation;
 
 /// <summary>
-/// The /docs page with three tabs: how to connect an MCP client, the reference of every tool (schemas and examples)
-/// and the error format. Generated from the registered tools, so it never gets out of date.
+/// The /docs page with four tabs: how to connect an MCP client, the reference of every tool (schemas and examples),
+/// the skills the server ships (MCP Skills extension) and the error format. Generated from the registered tools and
+/// skills, so it never gets out of date.
 /// </summary>
-public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, AppRackSettings settings)
+public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, IOptions<McpSkillsOptions> skillsOptions, AppRackSettings settings)
 {
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+    // Relaxed escaping: the output is HTML-encoded anyway, and an apostrophe reads better than \u0027.
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private static readonly HtmlEncoder Html = HtmlEncoder.Default;
 
     public string Render(HttpRequest request)
@@ -26,6 +32,11 @@ public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, AppRackSetti
         var tools = (mcpOptions.Value.ToolCollection ?? [])
             .Select(tool => tool.ProtocolTool)
             .OrderBy(tool => tool.Name, StringComparer.Ordinal)
+            .ToList();
+        var skills = (skillsOptions.Value.SkillCollection ?? [])
+            .Select(skill => skill.ProtocolSkill)
+            .OfType<Skill>()
+            .OrderBy(skill => skill.Uri, StringComparer.Ordinal)
             .ToList();
 
         return $$"""
@@ -47,11 +58,12 @@ public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, AppRackSetti
                     <span class="app-bar-separator" aria-hidden="true">/</span>
                     <h1><a href="/docs">MCP docs</a></h1>
                 </header>
-                <p class="meta">app-rack {{Html.Encode(McpSetup.ServerVersion)}} · {{tools.Count}} tool(s) · {{Html.Encode(mcpUrl)}}</p>
+                <p class="meta">app-rack {{Html.Encode(McpSetup.ServerVersion)}} · {{tools.Count}} tool(s) · {{skills.Count}} skill(s) · {{Html.Encode(mcpUrl)}}</p>
 
                 <nav class="tabs" role="tablist" aria-label="Sections">
                     <a role="tab" href="#connect" id="tab-connect" aria-controls="connect">Connect</a>
                     <a role="tab" href="#reference" id="tab-reference" aria-controls="reference">Reference</a>
+                    <a role="tab" href="#skills" id="tab-skills" aria-controls="skills">Skills</a>
                     <a role="tab" href="#errors" id="tab-errors" aria-controls="errors">Errors</a>
                 </nav>
 
@@ -62,6 +74,11 @@ public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, AppRackSetti
                 <section class="panel" id="reference" role="tabpanel" aria-labelledby="tab-reference">
                     <p>Every tool your AI assistant can call. Open a tool for its schemas and examples.</p>
                     {{string.Concat(tools.Select(ToolSection))}}
+                </section>
+
+                <section class="panel" id="skills" role="tabpanel" aria-labelledby="tab-skills">
+                    {{SkillsIntro()}}
+                    {{string.Concat(skills.Select(SkillSection))}}
                 </section>
 
                 <section class="panel" id="errors" role="tabpanel" aria-labelledby="tab-errors">
@@ -176,6 +193,64 @@ public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, AppRackSetti
             """;
     }
 
+    private static string SkillsIntro() => """
+        <p class="lead">
+            An <strong>Agent Skill</strong> is a folder with a <code>SKILL.md</code>: instructions that teach the assistant
+            how to do a task. With the <strong>Skills extension</strong> (SEP-2640) the MCP server ships its skills next to
+            its tools, so the assistant gets the know-how together with the data.
+            <a href="https://modelcontextprotocol.io/seps/2640-skills-extension" target="_blank" rel="noopener">Read the specification</a>.
+        </p>
+        <p>
+            The client finds the skills with <code>skills/list</code> (name, description and a manifest of files with their
+            SHA-256 digests) and reads each file through <code>resources/read</code> as a <code>skill://</code> resource.
+            App Rack ships one demo skill; add another as a folder in <code>src/AppRack/Skills</code>.
+        </p>
+        <p class="note">
+            The extension is new and experimental: a client without Skills support sees the files only as ordinary
+            resources.
+        </p>
+        """;
+
+    private static string SkillSection(Skill skill)
+    {
+        var name = skill.Name ?? skill.Uri;
+        var root = skill.Uri[..^"SKILL.md".Length];
+        var files = skill.Resources.Entries ?? [];
+
+        var rows = string.Concat(files.Select(file => $"""
+            <tr><td><code>{Html.Encode(file.Uri)}</code></td><td>{file.Size:N0}&nbsp;B</td></tr>
+            """));
+
+        // The text of each file comes from the skill folder, the same bytes the server serves.
+        var contents = string.Concat(files.Select(file =>
+        {
+            var path = Path.Combine(McpSetup.SkillsDirectory, name, Uri.UnescapeDataString(file.Uri[root.Length..]));
+            return File.Exists(path)
+                ? $"<h3>{Html.Encode(file.Uri[root.Length..])}</h3>{Code(File.ReadAllText(path), file.Uri)}"
+                : string.Empty;
+        }));
+
+        return $"""
+            <details class="tool" id="skill-{Html.Encode(name)}">
+                <summary>
+                    <span class="tool-name">{Html.Encode(name)}</span>
+                    <span class="badges"><span class="badge">{files.Count} file(s)</span></span>
+                </summary>
+                <div class="tool-body">
+                    <p>{Html.Encode(skill.Description ?? string.Empty)}</p>
+                    <h3>Files</h3>
+                    <table>
+                        <thead><tr><th>Resource</th><th>Size</th></tr></thead>
+                        <tbody>{rows}</tbody>
+                    </table>
+                    <h3>Entry from skills/list</h3>
+                    {Code(Pretty(JsonSerializer.Serialize(skill, McpSkillsJsonContext.Default.Skill)), "Entry")}
+                    {contents}
+                </div>
+            </details>
+            """;
+    }
+
     private static string ErrorsPanel() => $$"""
         <p>
             A failed tool call returns <code>isError: true</code> and one text block with JSON:
@@ -269,7 +344,7 @@ public sealed class DocsPage(IOptions<McpServerOptions> mcpOptions, AppRackSetti
         th { color: var(--color-text-muted); font-weight: 600; }
         """;
 
-    // Tabs follow the URL hash (#connect, #reference, #errors); without JavaScript all sections are shown.
+    // Tabs follow the URL hash (#connect, #reference, #skills, #errors); without JavaScript all sections are shown.
     private const string Script = $$"""
         (function () {
             "use strict";

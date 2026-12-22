@@ -7,7 +7,12 @@ using AppRack.Tools;
 using AppRack.Tools.Errors;
 using Json.Schema;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Extensions.Skills;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+
+// The Skills extension is experimental in the SDK (MCPEXP005).
+#pragma warning disable MCPEXP005
 
 namespace AppRack.Tests;
 
@@ -101,8 +106,58 @@ public sealed partial class McpServerTests
         Assert.All(ToolExampleAttribute.All.Keys, name => Assert.Contains($"id=\"{name}\"", html));
         Assert.Contains("href=\"#connect\"", html);
         Assert.Contains("href=\"#reference\"", html);
+        Assert.Contains("href=\"#skills\"", html);
         Assert.Contains("href=\"#errors\"", html);
+        Assert.All(SkillFolders(), name => Assert.Contains($"id=\"skill-{name}\"", html));
     }
+
+    [Fact]
+    public async Task EverySkillFolderIsServedAndVerifies()
+    {
+        // Skills extension (SEP-2640): skills/list gives each skill with a manifest of its files, and every file is a
+        // skill:// resource whose bytes match the digest in the manifest.
+        await using var factory = new AppRackFactory();
+        await using var client = await factory.ConnectMcpAsync();
+        Assert.True(client.ServerCapabilities.SupportsSkills());
+
+        var skills = await client.ListSkillsAsync();
+
+        Assert.Equal(SkillFolders(), skills.Select(skill => skill.Name).Order(StringComparer.Ordinal));
+        foreach (var skill in skills)
+        {
+            Assert.Equal($"skill://{skill.Name}/SKILL.md", skill.Uri);
+            Assert.True(skill.Description?.Length >= 40, $"{skill.Name} needs a description that says when to use it.");
+            Assert.NotEmpty(skill.Resources.Entries!);
+            foreach (var file in skill.Resources.Entries!)
+            {
+                var result = await client.ReadSkillResourceAsync(skill, file.Uri);
+                Assert.NotEmpty(result.Contents);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task SkillsNameOnlyToolsTheServerHas()
+    {
+        // A skill tells the assistant which tools to call, so a renamed or removed tool must not leave it outdated.
+        await using var factory = new AppRackFactory();
+        await using var client = await factory.ConnectMcpAsync();
+        var tools = (await client.ListToolsAsync()).Select(tool => tool.Name).ToHashSet();
+
+        foreach (var file in Directory.GetFiles(McpSetup.SkillsDirectory, "*.md", SearchOption.AllDirectories))
+        {
+            foreach (Match mention in ToolMention().Matches(File.ReadAllText(file)))
+            {
+                Assert.True(tools.Contains(mention.Groups[1].Value), $"{Path.GetFileName(file)} names the tool {mention.Value}, which the server does not have.");
+            }
+        }
+    }
+
+    private static IEnumerable<string> SkillFolders() =>
+        Directory.GetDirectories(McpSetup.SkillsDirectory)
+            .Where(folder => File.Exists(Path.Combine(folder, "SKILL.md")))
+            .Select(folder => Path.GetFileName(folder))
+            .Order(StringComparer.Ordinal);
 
     private static void AssertValid(JsonElement schema, string json, string what)
     {
@@ -227,4 +282,8 @@ public sealed partial class McpServerTests
 
     [GeneratedRegex("^[a-z]+(-[a-z0-9]+)+$")]
     private static partial Regex ToolName();
+
+    // A tool name in backticks that starts with a tool verb, such as `get-quick-start-tips`.
+    [GeneratedRegex("`((?:get|list|search|add|update|move|delete|complete)(?:-[a-z0-9]+)+)`")]
+    private static partial Regex ToolMention();
 }

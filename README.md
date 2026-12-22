@@ -100,6 +100,12 @@ allow it.
 
 The **MCP docs** link on the launcher (`/docs`) lists every tool the assistant can use.
 
+The server also ships a demo **skill** through the
+[MCP Skills extension](https://modelcontextprotocol.io/seps/2640-skills-extension) (experimental): instructions that tell
+the assistant how to use the tools, here how to turn your quick start tips into a checklist. It lives in
+`src/AppRack/Skills`, and the Skills tab of `/docs` shows it. A client without Skills support sees its files only as
+ordinary resources.
+
 ## How it works
 
 ```text

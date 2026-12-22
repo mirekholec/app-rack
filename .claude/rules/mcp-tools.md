@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/AppRack/Tools/**"
+  - "src/AppRack/Skills/**"
   - "src/AppRack/Documentation/**"
   - "src/AppRack/AppRack.csproj"
 ---
@@ -49,6 +50,16 @@ paths:
 - Throw, do not return errors: `ToolException.Validation(...)`, `ToolException.NotFound(...)`, or
   `InvalidDataException` for broken stored data. `ToolErrorFilter` turns them into `{ code, message, recovery }`.
   Other exceptions are logged and returned as a generic message.
+
+## Skills (MCP Skills extension, SEP-2640)
+
+- A demo of the experimental `ModelContextProtocol.Extensions.Skills` package (diagnostic `MCPEXP005`, suppressed
+  only in the files that use it). Not for agent instructions about this repository: those are in `.claude/skills`.
+- One folder per skill: `src/AppRack/Skills/{name}/SKILL.md` with frontmatter `name` (equal to the folder name) and
+  `description` (what it does and when to use it), plus any other files it links to. Nothing to register:
+  `WithSkillsFromSubdirectories` in `McpSetup.cs` serves every folder, `/docs` shows it on the Skills tab.
+- Name tools in backticks (`get-quick-start-tips`); `McpServerTests.SkillsNameOnlyToolsTheServerHas` fails on a tool
+  the server does not have. A new skill bumps the minor version, a changed skill the patch version.
 
 ## Version
 

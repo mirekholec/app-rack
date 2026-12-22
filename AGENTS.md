@@ -45,13 +45,14 @@ Self-hosted mini apps for one person (or a few), with an MCP server so AI assist
 - `/api/users`, `/api/me`, `/api/me/password`, `/login`, `/logout`: `Users/`, `Auth/LoginEndpoints.cs`; password rules
   `Users/PasswordPolicy.cs`
 - `/mcp` MCP server and its tools: `Tools/`; OAuth for MCP clients: `Auth/OAuthEndpoints.cs`
+- Agent Skills served over MCP (Skills extension, SEP-2640, demo): `Skills/{name}/SKILL.md`
 - `/docs` generated MCP documentation: `Documentation/DocsPage.cs`
 
 ## Where to add things
 
 - New mini app: skill `/new-app` (`.claude/skills/new-app/SKILL.md`), rules in `.claude/rules/mini-apps.md`
 - New kind of data: `.claude/rules/app-data.md`
-- New MCP tool: `.claude/rules/mcp-tools.md`
+- New MCP tool or MCP skill: `.claude/rules/mcp-tools.md`
 - Colors, icons and the blue of an app: skill `color-schema` (`.claude/skills/color-schema/SKILL.md`)
 
 ## Commands
