@@ -44,4 +44,5 @@ Each mini app has its own blue, used as the background of its `favicon.svg` and 
      App Rack itself
 3. When every blue of the scale is taken, use a blue between two shades of the scale; never another hue.
 
-Icons on the accent are white strokes (`stroke="#ffffff"`), like the existing favicons.
+Icons on the accent are white strokes (`stroke="#ffffff"`), like the existing favicons. After a change of a
+favicon run `scripts/touch-icons.sh`, which makes the iPhone home screen icon from it.

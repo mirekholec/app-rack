@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using AppRack.Tests.Infrastructure;
@@ -73,6 +74,32 @@ public sealed partial class RepositoryRulesTests
             Assert.True(html.Contains("<main class=\"app-page\"> <header class=\"app-bar\">"), $"{name}: <main class=\"app-page\"> must start with <header class=\"app-bar\">.");
             Assert.True(html.Contains($"<a href=\"/\" aria-label=\"App Rack, all apps\"><img src=\"{toApp}../favicon.svg\" alt=\"\"></a>"), $"{name}: the first icon of the header must link to the launcher.");
             Assert.True(html.Contains($"<h1><a href=\"/{app}/\"><img src=\"{toApp}favicon.svg\" alt=\"\">"), $"{name}: the second icon of the header must link to /{app}/.");
+        }
+    }
+
+    /// <summary>iOS does not read SVG icons; without the PNG an app on the home screen has no icon of its own.</summary>
+    [Fact]
+    public void EveryAppPageHasAnIPhoneHomeScreenIcon()
+    {
+        var pages = Directory.GetDirectories(Repository.WwwRoot)
+            .Where(folder => !NotApps.Contains(Path.GetFileName(folder)))
+            .SelectMany(folder => Directory.GetFiles(folder, "*.html", SearchOption.AllDirectories)
+                .Select(page => (Folder: folder, Page: page)))
+            .Append((Folder: Repository.WwwRoot, Page: Path.Combine(Repository.WwwRoot, "index.html")));
+
+        foreach (var (folder, page) in pages)
+        {
+            var name = Path.GetRelativePath(Repository.WwwRoot, page);
+            var icon = Path.Combine(folder, "apple-touch-icon.png");
+            Assert.True(File.Exists(icon), $"{name}: apple-touch-icon.png is missing, run scripts/touch-icons.sh.");
+
+            // Width and height are big-endian numbers at bytes 16 and 20 of every PNG.
+            var png = File.ReadAllBytes(icon);
+            Assert.Equal(180, BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)));
+            Assert.Equal(180, BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
+
+            var href = Path.GetRelativePath(Path.GetDirectoryName(page)!, icon).Replace('\\', '/');
+            Assert.True(File.ReadAllText(page).Contains($"<link rel=\"apple-touch-icon\" href=\"{href}\">"), $"{name}: the link to apple-touch-icon.png is missing.");
         }
     }
 

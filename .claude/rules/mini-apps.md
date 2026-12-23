@@ -11,18 +11,24 @@ paths:
 - Reserved names, never used for an app: `launcher` (the launcher saves its tile layout as data of the app `launcher`),
   `login` (the login page and `login/password/`, the required new password) and the server paths `api`, `mcp`, `docs`, `health`, `authorize`, `token`, `register`,
   `logout`.
-- Inside: `index.html`, `app.css`, `app.js`, `favicon.svg`, more files as needed. Optional `AGENTS.md` with notes for
-  agents about that app (the server never serves `.md` files).
-- Shared files sit in the `wwwroot` root: `theme.css`, `app-storage.js`, `launcher.js`, `favicon.svg`.
+- Inside: `index.html`, `app.css`, `app.js`, `favicon.svg`, `apple-touch-icon.png`, more files as needed. Optional
+  `AGENTS.md` with notes for agents about that app (the server never serves `.md` files).
+- `apple-touch-icon.png` is the icon on the iPhone home screen (180 x 180 px, no transparency, square corners; iOS
+  ignores SVG icons). Never draw it by hand: `scripts/touch-icons.sh` makes it from `favicon.svg`. Run the script after
+  every new or changed favicon. It needs `rsvg-convert`; without it, render the same PNG with any other SVG tool.
+- Shared files sit in the `wwwroot` root: `theme.css`, `app-storage.js`, `launcher.js`, `favicon.svg`,
+  `apple-touch-icon.png`.
 - Add a tile for the app to `wwwroot/index.html` (`<a class="tile" href="/{app}/" style="--accent: ...">`) with an
-  inline SVG icon. `RepositoryRulesTests` fails when a folder has no tile, no `favicon.svg` or no `theme.css`.
+  inline SVG icon. `RepositoryRulesTests` fails when a folder has no tile, no `favicon.svg`, no
+  `apple-touch-icon.png` or no `theme.css`.
 - `login/` is the only folder in `wwwroot` that is not an app.
 
 ## Page template
 
 - `<html lang="en" class="login-pending">`; `theme.css` hides the page until the app has checked the login.
 - `<link rel="stylesheet" href="../theme.css">` is the first stylesheet, the app's `app.css` after it.
-- `<link rel="icon" href="favicon.svg" type="image/svg+xml">` right after `<title>`.
+- `<link rel="icon" href="favicon.svg" type="image/svg+xml">` right after `<title>`, then
+  `<link rel="apple-touch-icon" href="apple-touch-icon.png">`.
 - Layout: `<main class="app-page">`, one centered column (max 880 px) for the header and the content.
 - Header: always the same `app-bar` as the first child of `main`; only `{app}` and `{Name}` change:
 

@@ -48,6 +48,7 @@ has one, in test mode too.
 
 - `src/AppRack/wwwroot/{app}/`: `index.html`, `app.css`, `app.js`, `favicon.svg`, following the page template and the
   `app-bar` header from `mini-apps.md` exactly.
+- iPhone home screen icon: run `scripts/touch-icons.sh`, it makes `apple-touch-icon.png` from `favicon.svg`.
 - Tile with inline SVG icon in `wwwroot/index.html`; its blue (same as the favicon) comes from the `color-schema`
   skill and is not used by another app.
 - `app.js`: IIFE with `"use strict"`, a header comment naming the documents and their schema files, `*_TYPE` and
